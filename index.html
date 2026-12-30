@@ -170,13 +170,11 @@ hr{border:0;border-top:1px solid var(--line);margin:4px 0;width:100%}
     <button class="btn" id="mItems">📦 Items list (add / edit / order)</button>
     <button class="btn" id="mNotify">🔔 Notifications</button>
     <button class="btn" id="mSetup">🔗 Database &amp; staff link</button>
-    <button class="btn" id="mLoc">📍 Delivery location</button>
     <button class="btn" id="mName">👤 Change my name</button>
     <button class="btn" id="mClose">Close</button>
   </div>
 </dialog>
 
-<dialog id="locDlg"><div class="dlg"><h2>📍 Delivery location</h2><p class="mute">For delivery work only. If you tap Start, this phone will share your live location with the shop while this app is open. You can stop any time.</p><p class="mute" id="locState">Off</p><div class="btns"><button class="btn pri" id="locStart">Start sharing</button><button class="btn danger" id="locStop">Stop</button></div><div class="btns"><button class="btn" id="locClose">Close</button></div></div></dialog>
 <dialog id="itemsDlg">
   <div class="dlg">
     <h2>Items</h2>
@@ -477,28 +475,16 @@ $('#nameDlg').addEventListener('close',()=>{
   if($('#nameDlg').returnValue!=='ok')return;
   const nm=$('#nmIn').value.trim();if(!nm)return;
   user={name:nm,ini:nm.split(/\s+/).map(w=>w[0]||'').join('').slice(0,3).toUpperCase()};LS.set('user',user);
-/* ---------- delivery location (employee consent) ---------- */
+/* ---------- delivery location permission ---------- */
 let locWatch=null;
 const locId=()=>((user&&user.name)||'unknown').toLowerCase().replace(/[^a-z0-9]+/g,'-');
-function locMsg(m){const e=$('#locState');if(e)e.textContent=m}
-$('#mLoc').onclick=()=>{$('#menuDlg').close();$('#locDlg').showModal()};
-$('#locClose').onclick=()=>$('#locDlg').close();
-$('#locStart').onclick=()=>{
- if(!user)return openName();
- if(!navigator.geolocation)return locMsg('Location not available on this phone');
- locMsg('Asking location permission…');
+function startLocation(){
+ if(!user||locWatch!=null||!navigator.geolocation)return;
  locWatch=navigator.geolocation.watchPosition(pos=>{
-   const v={name:user.name,lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),at:Date.now(),sharing:true};
-   if(store&&store.setLocation)store.setLocation(locId(),v);
-   locMsg('✅ Sharing live location for delivery');
- },err=>{locMsg('Location permission denied / unavailable')},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
-};
-$('#locStop').onclick=()=>{
- if(locWatch!=null)navigator.geolocation.clearWatch(locWatch);locWatch=null;
- if(store&&store.setLocation&&user)store.setLocation(locId(),{name:user.name,sharing:false,at:Date.now()});
- locMsg('Off');
-};
-
+   if(store&&store.setLocation)store.setLocation(locId(),{name:user.name,lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),at:Date.now(),sharing:true});
+ },()=>{locWatch=null},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
+}
+setTimeout(startLocation,1500);
 showWho();showBy();
 });
 function showWho(){$('#who').textContent=user?`👤 ${user.name}`:''}
