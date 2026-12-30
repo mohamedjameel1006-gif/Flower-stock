@@ -560,23 +560,6 @@ addEventListener('resize',fixHead);fixHead();
 let locWatch=null;
 const locId=()=>((user&&user.name)||'unknown').toLowerCase().replace(/[^a-z0-9]+/g,'-');
 function locMsg(m){const e=$('#locState');if(e)e.textContent=m}
-$('#mLoc').onclick=()=>{$('#menuDlg').close();$('#locDlg').showModal()};
-$('#locClose').onclick=()=>$('#locDlg').close();
-$('#locStart').onclick=()=>{
- if(!user)return openName();
- if(!navigator.geolocation)return locMsg('Location not available on this phone');
- locMsg('Asking location permission…');
- locWatch=navigator.geolocation.watchPosition(pos=>{
-   const v={name:user.name,lat:pos.coords.latitude,lng:pos.coords.longitude,acc:Math.round(pos.coords.accuracy||0),at:Date.now(),sharing:true};
-   if(store&&store.setLocation)store.setLocation(locId(),v);
-   locMsg('✅ Sharing live location for delivery');
- },err=>{locMsg('Location permission denied / unavailable')},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
-};
-$('#locStop').onclick=()=>{
- if(locWatch!=null)navigator.geolocation.clearWatch(locWatch);locWatch=null;
- if(store&&store.setLocation&&user)store.setLocation(locId(),{name:user.name,sharing:false,at:Date.now()});
- locMsg('Off');
-};
 
 showWho();showBy();renderOptions();updTot();if(!user)openName();start();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
