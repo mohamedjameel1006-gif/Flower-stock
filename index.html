@@ -544,7 +544,7 @@ $('#ntClose').onclick=()=>$('#notifyDlg').close();
 /* ---------- setup ---------- */
 const inviteLink=()=>location.origin+location.pathname+'#db='+encodeURIComponent(dbUrl);
 $('#dbSave').onclick=()=>{
-  const u=$('#dbIn').value.trim().replace(/\/+$/,'');
+  let u=$('#dbIn').value.trim(); try{u=decodeURIComponent(u)}catch(e){} const m=u.match(/https:\/\/[^\/\s]+\.(?:firebaseio\.com|firebasedatabase\.app)/); u=m?m[0]:u.replace(/\/+$/,'');
   if(!/^https:\/\/[^\/\s]+\.(firebaseio\.com|firebasedatabase\.app)$/.test(u))return toast('That doesn\'t look like a Firebase database URL');
   LS.set('dbUrl',u);location.reload();
 };
