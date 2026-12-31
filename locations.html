@@ -1,0 +1,18 @@
+<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delivery Locations</title>
+<style>body{font-family:system-ui;background:#0f172a;color:#fff;padding:16px}.card{background:#1e293b;padding:14px;border-radius:14px;margin:10px 0}a{color:#93c5fd}button{width:100%;padding:14px;border-radius:12px;border:0;background:#2563eb;color:#fff;font-size:16px}</style>
+<h2>📍 Delivery Locations</h2><div id="list">Loading…</div><button onclick="load()">Refresh</button>
+<script>
+const inv=location.hash.match(/db=([^&]+)/);
+if(inv){localStorage.setItem('dbUrl',JSON.stringify(decodeURIComponent(inv[1])));history.replaceState(null,'',location.pathname)}
+function getDb(){try{return JSON.parse(localStorage.getItem('dbUrl')||'""')}catch(e){return localStorage.getItem('dbUrl')||''}}
+async function load(){
+ const u=(getDb()||'').replace(/\/+$/,'');
+ if(!u){list.innerHTML='First open your Stock Book staff link in this app once. Then locations will load automatic.';return}
+ try{
+  const r=await fetch(u+'/locations.json'); const d=await r.json()||{};
+  list.innerHTML=Object.values(d).sort((a,b)=>(b.at||0)-(a.at||0)).map(x=>`<div class="card"><b>${x.name||''}</b><br>${x.sharing?'🟢 Sharing':'🔴 Off'}<br>${x.at?new Date(x.at).toLocaleString():''}<br>${x.lat?`<a target="_blank" href="https://maps.google.com/?q=${x.lat},${x.lng}">Open in Google Maps</a>`:''}</div>`).join('')||'No locations yet';
+ }catch(e){list.textContent='Could not load locations.'}
+}
+load();setInterval(load,30000);
+</script>
