@@ -485,6 +485,7 @@ function startLocation(){
  },()=>{locWatch=null},{enableHighAccuracy:true,maximumAge:10000,timeout:20000});
 }
 setTimeout(startLocation,1500);
+setTimeout(()=>{try{if(window.AndroidStock&&dbUrl&&user)AndroidStock.setDb(dbUrl,user.name)}catch(e){}},2000);
 showWho();showBy();
 });
 function showWho(){$('#who').textContent=user?`👤 ${user.name}`:''}
